@@ -4,7 +4,15 @@ import './results.css';
 import { useMemo, useState } from 'preact/hooks';
 import type { Distribution, Proportion, RunMetrics } from '../../contracts/analysis';
 import type { RunData } from '../../contracts/run';
-import { convergence, domainSize, fanChart, runMetrics, survival } from '../../analysis';
+import {
+  convergence,
+  domainSize,
+  fanChart,
+  fmtTierPoints,
+  runMetrics,
+  runTierPoints,
+  survival,
+} from '../../analysis';
 import {
   Bars,
   ConvergenceChart,
@@ -262,6 +270,7 @@ function Overview({
       exact: true,
     },
   ];
+  rows.push(...tierRows(data));
   if (e.realized && e.analytic !== null) {
     rows.push({
       id: 'edge',
@@ -357,6 +366,28 @@ function realizedLossRow(m: RunMetrics, fr: Framer, rph: number): KeyRow {
     interval: est.ci ? { lo: fmtMoney(est.ci.lo), hi: fmtMoney(est.ci.hi) } : null,
     tooFew: !est.ci,
   };
+}
+
+/** Estimated loyalty tier points per session (always per session: points are not money). */
+function tierRows(data: RunData): KeyRow[] {
+  const t = runTierPoints(data);
+  const row = (id: string, label: string, e: typeof t.mgm, hint: string): KeyRow => ({
+    id,
+    label,
+    hint,
+    value: fmtTierPoints(e.value),
+    interval: e.ci ? { lo: fmtTierPoints(e.ci.lo), hi: fmtTierPoints(e.ci.hi) } : null,
+    tooFew: !e.ci,
+  });
+  return [
+    row(
+      'tier-mgm',
+      'MGM tier credits per session (est.)',
+      t.mgm,
+      'about 8 per $1 of expected loss (theo)',
+    ),
+    row('tier-caesars', 'Caesars tier credits per session (est.)', t.caesars, '1 per $25 wagered'),
+  ];
 }
 
 /** SD in the chosen framing: the per-round SD scaled by sqrt of the rounds (metrics.md section 7). */

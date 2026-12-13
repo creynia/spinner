@@ -1,6 +1,7 @@
 // Session statistics, the equity line and the last spins log.
 import { formatMoney } from '@core/money';
 import { luckOf, type PlaySession } from '@core/play';
+import { fmtTierPoints, tierPoints } from '@core/analysis';
 import { Sparkline } from '@core/ui';
 import { pocketOf } from './ResultPanel';
 import { netOf } from './store';
@@ -37,6 +38,7 @@ export function StatsPanel({ session }: { session: PlaySession }) {
   const run = st.lossRun ?? { amount: 0, spins: 0 };
   const cost = st.lastWinCost ?? null;
   const rows = session.log.slice(-LOG_ROWS).reverse();
+  const tier = tierPoints(st.wagered, st.expectedLoss);
   return (
     <div class="play-stats">
       <dl class="play-stat-grid">
@@ -72,12 +74,18 @@ export function StatsPanel({ session }: { session: PlaySession }) {
           label="Longest streaks"
           value={`${st.longestWinStreak} won · ${st.longestLossStreak} lost`}
         />
+        <Row label="MGM tier credits (est.)" value={fmtTierPoints(tier.mgm)} />
+        <Row label="Caesars tier credits (est.)" value={fmtTierPoints(tier.caesars)} />
         {session.rng.kind === 'seeded' ? (
           <Row label="Seed" value={String(session.rng.seed)} />
         ) : (
           <Row label="Random" value="crypto" />
         )}
       </dl>
+      <p class="muted play-tier-note">
+        Tier credits are estimates: MGM about 8 per $1 of expected loss (theo), Caesars 1 per $25
+        wagered. The casino rates table play by average bet and time, so yours may differ.
+      </p>
       {session.curve.length > 1 ? (
         <div class="play-curve">
           <Sparkline
