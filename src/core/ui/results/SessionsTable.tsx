@@ -2,14 +2,22 @@
 // visible window is rendered, between two spacer rows). Tapping a row opens Watch.
 import { useMemo, useRef, useState } from 'preact/hooks';
 import type { RunData } from '../../contracts/run';
-import { domainSize, endedByLabel } from '../../analysis';
+import { domainSize, endedByLabel, fmtTierPoints, tierPoints } from '../../analysis';
 import { fmtEnded, fmtInt, fmtMoney } from './format';
 
 export const ROW_HEIGHT = 48;
 const VIEW_HEIGHT = 480;
 const OVERSCAN = 6;
 
-type SortKey = 'index' | 'net' | 'endedBy' | 'roundsPlayed' | 'maxDrawdown' | 'maxExposure';
+type SortKey =
+  | 'index'
+  | 'net'
+  | 'endedBy'
+  | 'roundsPlayed'
+  | 'maxDrawdown'
+  | 'maxExposure'
+  | 'expectedLoss'
+  | 'wagered';
 const COLUMNS: { key: SortKey; label: string; numeric: boolean; wide?: boolean }[] = [
   { key: 'index', label: '#', numeric: true },
   { key: 'net', label: 'Net', numeric: true },
@@ -17,6 +25,9 @@ const COLUMNS: { key: SortKey; label: string; numeric: boolean; wide?: boolean }
   { key: 'roundsPlayed', label: 'Rounds', numeric: true, wide: true },
   { key: 'maxDrawdown', label: 'Max drawdown', numeric: true },
   { key: 'maxExposure', label: 'Max on table', numeric: true, wide: true },
+  // Estimated tier credits: MGM from theo (expected loss), Caesars from the amount wagered.
+  { key: 'expectedLoss', label: 'MGM pts', numeric: true, wide: true },
+  { key: 'wagered', label: 'Caesars pts', numeric: true, wide: true },
 ];
 
 export interface SessionsTableProps {
@@ -129,6 +140,12 @@ export function SessionsTable({
                 <td class="num wide-only">{fmtInt(t.roundsPlayed[i]!)}</td>
                 <td class="num">{fmtMoney(t.maxDrawdown[i]!)}</td>
                 <td class="num wide-only">{fmtMoney(t.maxExposure[i]!)}</td>
+                <td class="num wide-only">
+                  {fmtTierPoints(tierPoints(t.wagered[i]!, t.expectedLoss[i]!).mgm)}
+                </td>
+                <td class="num wide-only">
+                  {fmtTierPoints(tierPoints(t.wagered[i]!, t.expectedLoss[i]!).caesars)}
+                </td>
               </tr>
             );
           })}

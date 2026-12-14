@@ -1,7 +1,14 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { RunData, SummaryRow } from '@core/contracts/run';
 import type { SessionTrace } from '@core/contracts/strategy-trace';
-import { formatMoney, representativeSessions, summaryRow, experimentName } from '@core';
+import {
+  formatMoney,
+  representativeSessions,
+  summaryRow,
+  experimentName,
+  tierPoints,
+  tierPointsText,
+} from '@core';
 import { Button, Card, EmptyState, TraceReplay, isSpeedId } from '@core/ui';
 import { RemoteRunCard } from '../../components/RemoteRunCard';
 import { href } from '../../router';
@@ -297,7 +304,9 @@ export function WatchView(props: ScreenProps & { deps?: WatchDeps }) {
         <p class="watch-sum" data-summary>
           Net {formatMoney(row.net)} · final {formatMoney(row.final)} · {row.roundsPlayed} rounds ·
           ended by {row.endedBy}
-          {row.rejected > 0 ? ` · ${row.rejected} rejected` : ''}
+          {row.rejected > 0 ? ` · ${row.rejected} rejected` : ''} · wagered{' '}
+          {formatMoney(Math.round(row.wagered))} · est. tier credits{' '}
+          {tierPointsText(tierPoints(row.wagered, row.expectedLoss))}
           {state.source === 'resim' ? ' · re-simulated' : ''}
         </p>
       ) : null}

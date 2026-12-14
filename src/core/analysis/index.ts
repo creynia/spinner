@@ -30,3 +30,5 @@ export {
   survivalWilson,
 } from './fan';
 export { compareRuns, sweepResult, pairDiff, isPaired, diffMeans } from './compare';
+export { TIER_RATES, tierPoints, fmtTierPoints, tierPointsText, runTierPoints } from './tierPoints';
+export type { TierPoints } from './tierPoints';

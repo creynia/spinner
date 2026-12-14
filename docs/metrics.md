@@ -209,6 +209,18 @@ The Quick check is the first 200 sessions of the same seed, so its verdict is th
 
 ---
 
+## 17a Estimated tier credits (MGM, Caesars)
+
+Neither program publishes its table-game formula (the pit rates average bet, time and game), so these
+are estimates, per session, shown in whole points (rounded down):
+
+- **MGM Rewards:** 8 tier credits per $1 of theoretical loss, with theo = the session's exact
+  expected loss (`expectedLoss`).
+- **Caesars Rewards:** 1 tier credit per $25 wagered on table games (`wagered`).
+
+Analyze shows the mean per session with a 95% interval (from 30 sessions) and a column per program in
+Sessions; Watch and Play show them for the session. Code: `src/core/analysis/tierPoints.ts`.
+
 ## 18 References
 
 1. R. J. Hyndman and Y. Fan (1996), "Sample quantiles in statistical packages", _The American Statistician_ 50(4).

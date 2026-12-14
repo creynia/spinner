@@ -1,6 +1,7 @@
 // Session controls: top up, end, start a new session (bankroll, wheel, random source), history.
 import type { Cents } from '@core/contracts/game';
 import { formatMoney } from '@core/money';
+import { tierPoints, tierPointsText } from '@core/analysis';
 import { randomSeed, type PlaySession } from '@core/play';
 import { Button, Field, MoneyInput, Segmented, Select, Sheet, TextInput } from '@core/ui';
 import { useState } from 'preact/hooks';
@@ -188,7 +189,8 @@ export function SessionSheet(props: SessionSheetProps) {
                 </span>
                 <span class="row-sub">
                   {variantLabel(h.variant)} · in {formatMoney(h.bankIn)} · wagered{' '}
-                  {formatMoney(h.wagered)}
+                  {formatMoney(h.wagered)} · est. tier credits{' '}
+                  {tierPointsText(tierPoints(h.wagered, h.expectedLoss))}
                   {h.seed !== undefined ? ` · seed ${h.seed}` : ''} ·{' '}
                   {new Date(h.endedAt).toLocaleDateString()}
                 </span>
